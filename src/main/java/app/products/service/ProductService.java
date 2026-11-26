@@ -6,13 +6,14 @@ import app.products.dto.ProductListResponse;
 import app.products.dto.ProductPageResponse;
 import app.products.dto.ProductResponse;
 import app.products.model.Category;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
+@Service
 public interface ProductService {
 
     void replaceAll(List<ProductCreateRequest> requests);

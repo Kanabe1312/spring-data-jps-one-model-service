@@ -5,36 +5,48 @@ import app.products.dto.ProductCreateRequest;
 import app.products.dto.ProductListResponse;
 import app.products.dto.ProductPageResponse;
 import app.products.dto.ProductResponse;
+import app.products.exceptions.ProductNotFoundException;
+import app.products.mappers.ProductMapper;
 import app.products.model.Category;
+import app.products.model.Product;
 import app.products.repository.ProductRepository;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
+@Component
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductMapper productMapper;
 
-    public ProductServiceImpl(ProductRepository productRepository) {
+    public ProductServiceImpl(ProductRepository productRepository,ProductMapper productMapper) {
         this.productRepository = productRepository;
+        this.productMapper = productMapper;
     }
 
     @Override
     public void replaceAll(List<ProductCreateRequest> requests) {
-        throw new UnsupportedOperationException();
+        productRepository.deleteAllInBatch();
+        List<Product>products=requests.stream()
+                .map(req->productMapper.toEntity(req)).toList();
+        this.productRepository.saveAll(products);
+
+
     }
 
     @Override
     public long count() {
-        throw new UnsupportedOperationException();
+       return productRepository.count();
     }
 
     @Override
     public ProductListResponse findAll() {
-        throw new UnsupportedOperationException();
+  //  List<ProductResponse>products = productRepository.findAll().stream().map(req -> productMapper.toResponse(req)).toList();
+    return new ProductListResponse(productMapper.toResponses(productRepository.findAll()));
     }
 
     @Override
@@ -49,12 +61,15 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public ProductResponse add(ProductCreateRequest request) {
-        throw new UnsupportedOperationException();
+    if (productRepository.existsBySku(request.sku())){
+        throw new
+    }
     }
 
     @Override
     public ProductResponse getBySku(String sku) {
-        throw new UnsupportedOperationException();
+        Product product = requireBySku(sku);
+        return productMapper.toResponses(product);
     }
 
     @Override
@@ -201,4 +216,10 @@ public class ProductServiceImpl implements ProductService {
     public ProductPageResponse findActivePage(int page, int size) {
         throw new UnsupportedOperationException();
     }
+
+    private Product requireBySku(String sku){
+        return productRepository.findBySku(sku).orElseThrow(()->new ProductNotFoundException(sku));
+    }
+
+
 }
