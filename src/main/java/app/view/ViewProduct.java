@@ -30,17 +30,17 @@ public class ViewProduct {
 
     public void start() {
         populeaza();
-        //citeste();
-//        valideaza();
-//        derivateGhidate();
-//        derivatePractica();
-//        provocari();
-//        sorteaza();
-//        interogari();
-//        modifica();
-//        sterge();
-//        comanda();
-//        pagineaza();
+        citeste();
+          valideaza();
+        derivateGhidate();
+       derivatePractica();
+        provocari();
+        sorteaza();
+        interogari();
+        modifica();
+        sterge();
+        comanda();
+        pagineaza();
     }
 
     private void populeaza() {

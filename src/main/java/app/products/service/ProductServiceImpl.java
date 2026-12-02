@@ -5,19 +5,21 @@ import app.products.dto.ProductCreateRequest;
 import app.products.dto.ProductListResponse;
 import app.products.dto.ProductPageResponse;
 import app.products.dto.ProductResponse;
+import app.products.exceptions.ProductAlreadyExistsException;
 import app.products.exceptions.ProductNotFoundException;
 import app.products.mappers.ProductMapper;
 import app.products.model.Category;
 import app.products.model.Product;
 import app.products.repository.ProductRepository;
 import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-@Component
+@Service
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
@@ -51,55 +53,62 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Optional<ProductResponse> findById(UUID id) {
-        throw new UnsupportedOperationException();
+        return productRepository.findById(id).map(product -> productMapper.toResponse(product));
     }
-
     @Override
     public boolean existsById(UUID id) {
-        throw new UnsupportedOperationException();
+        return productRepository.existsById(id);
     }
 
     @Override
     public ProductResponse add(ProductCreateRequest request) {
-    if (productRepository.existsBySku(request.sku())){
-        throw new
-    }
+
+        if (productRepository.existsBySku(request.sku())) {
+            throw new ProductAlreadyExistsException("Sku already used: " + request.sku());
+        }
+
+        Product product = productMapper.toEntity(request);
+        Product saved = productRepository.saveAndFlush(product);
+
+        return productMapper.toResponse(saved);
     }
 
     @Override
     public ProductResponse getBySku(String sku) {
         Product product = requireBySku(sku);
-        return productMapper.toResponses(product);
+        return productMapper.toResponse(product);
     }
 
     @Override
     public boolean existsBySku(String sku) {
-        throw new UnsupportedOperationException();
+        return productRepository.existsBySku(sku);
     }
 
     @Override
     public ProductListResponse findByCategory(Category category) {
-        throw new UnsupportedOperationException();
+        return productMapper.toListResponse(productRepository.findByCategory(category));
     }
+
 
     @Override
     public long countByCategory(Category category) {
-        throw new UnsupportedOperationException();
+        return productRepository.countByCategory(category);
     }
+
 
     @Override
     public ProductListResponse findByNameContainingIgnoreCase(String text) {
-        throw new UnsupportedOperationException();
+        return productMapper.toListResponse(productRepository.findByNameContainingIgnoreCase(text));
     }
 
     @Override
     public ProductListResponse findByPriceBetween(BigDecimal min, BigDecimal max) {
-        throw new UnsupportedOperationException();
+        return productMapper.toListResponse(productRepository.findByPriceBetween(min, max));
     }
 
     @Override
     public ProductListResponse findByStockLessThan(int stock) {
-        throw new UnsupportedOperationException();
+        return productMapper.toListResponse(productRepository.findByStockLessThan(stock));
     }
 
     @Override
