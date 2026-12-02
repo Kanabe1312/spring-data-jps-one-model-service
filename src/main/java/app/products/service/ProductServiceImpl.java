@@ -5,15 +5,18 @@ import app.products.dto.ProductCreateRequest;
 import app.products.dto.ProductListResponse;
 import app.products.dto.ProductPageResponse;
 import app.products.dto.ProductResponse;
+import app.products.exceptions.InsufficientStockException;
 import app.products.exceptions.ProductAlreadyExistsException;
 import app.products.exceptions.ProductNotFoundException;
 import app.products.mappers.ProductMapper;
 import app.products.model.Category;
 import app.products.model.Product;
 import app.products.repository.ProductRepository;
+
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -21,6 +24,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 @Service
+
+@Transactional(readOnly = true)
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
@@ -32,6 +37,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public void replaceAll(List<ProductCreateRequest> requests) {
         productRepository.deleteAllInBatch();
         List<Product>products=requests.stream()
@@ -196,34 +202,49 @@ public class ProductServiceImpl implements ProductService {
 
     }
 
+    @Transactional
     @Override
     public void changePrice(String sku, BigDecimal price) {
-        throw new UnsupportedOperationException();
+        Product product = requireBySku(sku);
+        product.setPrice(price);
     }
 
+    @Transactional
     @Override
     public int deactivateOutOfStock() {
-        throw new UnsupportedOperationException();
+       return productRepository.deactivateOutOfStock();
     }
 
+    @Transactional
     @Override
     public void deleteBySku(String sku) {
-        throw new UnsupportedOperationException();
+        Product product = requireBySku(sku);
+        productRepository.delete(product);
     }
 
+    @Transactional
     @Override
     public long deleteInactive() {
-        throw new UnsupportedOperationException();
+        return productRepository.deleteByActiveFalse();
     }
 
+    @Transactional
     @Override
-    public void sell(String sku, int quantity) {
-        throw new UnsupportedOperationException();
+    public void sell(String sku,int quantity){
+        Product product = requireBySku(sku);
+
+        if(product.getStock() < quantity){
+            throw new InsufficientStockException("Not enough stock for " + sku
+                    + ": requested " + quantity + " available " + product.getStock());
+        }
+        product.setStock(product.getStock() - quantity);
     }
 
     @Override
     public void placeOrder(List<OrderLineRequest> lines) {
-        throw new UnsupportedOperationException();
+        for (OrderLineRequest line : lines){
+        sell(line.sku(), line.quantity());
+        }
     }
 
     @Override
@@ -239,6 +260,7 @@ public class ProductServiceImpl implements ProductService {
     private Product requireBySku(String sku){
         return productRepository.findBySku(sku).orElseThrow(()->new ProductNotFoundException(sku));
     }
+
 
 
 }
