@@ -11,6 +11,7 @@ import app.products.mappers.ProductMapper;
 import app.products.model.Category;
 import app.products.model.Product;
 import app.products.repository.ProductRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
@@ -113,77 +114,86 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public ProductListResponse findByActiveTrue() {
-        throw new UnsupportedOperationException();
+        return productMapper.toListResponse(productRepository.findByActiveTrue());
     }
 
     @Override
     public ProductListResponse findByCategoryAndActiveTrue(Category category) {
-        throw new UnsupportedOperationException();
+        return productMapper.toListResponse(productRepository.findByCategoryAndActiveTrue(category));
     }
 
     @Override
     public ProductListResponse findByCategoryIn(List<Category> categories) {
-        throw new UnsupportedOperationException();
+        return productMapper.toListResponse(productRepository.findByCategoryIn(categories));
     }
 
     @Override
     public ProductListResponse findByAddedOnAfter(LocalDate date) {
-        throw new UnsupportedOperationException();
+        return productMapper.toListResponse(productRepository.findByAddedOnAfter(date));
     }
 
     @Override
     public ProductResponse getMostExpensive(Category category) {
-        throw new UnsupportedOperationException();
+        Product product = productRepository.findFirstByCategoryOrderByPriceDesc(category)
+                .orElseThrow(()-> new ProductNotFoundException("product not found: " + category));
+
+        return productMapper.toResponse(product);
     }
 
     @Override
     public long countByActiveTrueAndStockLessThan(int stock) {
-        throw new UnsupportedOperationException();
+    return productRepository.countByActiveTrueAndStockLessThan(stock);
     }
 
     @Override
     public ProductListResponse findByAddedOnBetweenOrderByName(LocalDate from, LocalDate to) {
-        throw new UnsupportedOperationException();
+       return productMapper.toListResponse(
+               productRepository.findByAddedOnBetweenOrderByName(from, to));
     }
 
     @Override
     public Double averagePrice(Category category) {
-        throw new UnsupportedOperationException();
+      return productRepository.averagePrice(category);
+
     }
 
     @Override
     public ProductListResponse findByCategoryOrderByPriceDesc(Category category) {
-        throw new UnsupportedOperationException();
+       return productMapper.toListResponse(productRepository.findByCategoryOrderByPriceDesc(category));
     }
 
     @Override
     public ProductListResponse findTop3ByOrderByPriceDesc() {
-        throw new UnsupportedOperationException();
+        return productMapper.toListResponse(productRepository.findTop3ByOrderByPriceDesc());
     }
 
     @Override
     public ProductListResponse findAllSortedByName() {
-        throw new UnsupportedOperationException();
+    Sort sort = Sort.by("name");
+
+    return productMapper.toListResponse(productRepository.findAll(sort));
     }
 
     @Override
     public ProductListResponse findAllSortedByStockDesc() {
-        throw new UnsupportedOperationException();
+       Sort sort = Sort.by(Sort.Direction.DESC,"stock");
+       return productMapper.toListResponse(productRepository.findAll(sort));
     }
 
     @Override
     public ProductListResponse findInStockUpTo(BigDecimal maxPrice) {
-        throw new UnsupportedOperationException();
+        return productMapper.toListResponse(productRepository.findInStockUpTo(maxPrice));
     }
 
     @Override
     public BigDecimal stockValue() {
-        throw new UnsupportedOperationException();
+        return productRepository.stockValue();
     }
 
     @Override
     public ProductListResponse findBySkuPrefix(String prefix) {
-        throw new UnsupportedOperationException();
+        return productMapper.toListResponse(productRepository.findBySkuPrefix(prefix));
+
     }
 
     @Override
